@@ -1,0 +1,7 @@
+name = "atanova-talkbot"
+main = "worker.js"
+compatibility_date = "2026-12-06"
+
+[[kv_namespaces]]
+binding = "ATA_DATA"
+id = "REPLACE_WITH_YOUR_KV_NAMESPACE_ID"
