@@ -27,6 +27,28 @@ export default {
       else if (update.callback_query) await handleCallback(update.callback_query, env);
     } catch (err) {
       console.error("Update processing failed:", err);
+      const failedMessage = update && update.message;
+      const chatId = failedMessage && failedMessage.chat ? String(failedMessage.chat.id) : "";
+      const adminId = String(env.ADMIN_ID);
+      const detail = String(err && err.message ? err.message : err).slice(0, 700);
+      try {
+        await tg(env, "sendMessage", {
+          chat_id: adminId,
+          text: "خطا در پردازش پیام ربات\\nشناسه مخاطب: " + (chatId || "نامشخص") + "\\nشرح خطا: " + detail
+        });
+      } catch (notifyError) {
+        console.error("Could not notify admin about processing error:", notifyError);
+      }
+      if (chatId && chatId !== adminId) {
+        try {
+          await tg(env, "sendMessage", {
+            chat_id: chatId,
+            text: "پیام شما به دلیل یک خطای فنی به مدیر نرسید. لطفاً کمی بعد دوباره تلاش کنید."
+          });
+        } catch (notifyUserError) {
+          console.error("Could not notify sender about processing error:", notifyUserError);
+        }
+      }
     }
     return new Response("OK");
   }
